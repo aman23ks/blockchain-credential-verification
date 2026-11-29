@@ -93,7 +93,7 @@ contracts/
 ## Quick Start (local blockchain)
 
 ```bash
-git clone -b final-submission https://github.com/aman23ks/blockchain-credential-verification.git
+git clone https://github.com/aman23ks/blockchain-credential-verification.git
 cd blockchain-credential-verification
 npm install
 ```
