@@ -11,11 +11,22 @@
     "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
     "demo": "hardhat run scripts/demo.js",
     "bench": "node benchmarks/run.js",
-    "frontend": "node scripts/serve-frontend.js"
+    "frontend": "vite frontend",
+    "frontend:build": "vite build frontend"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
-    "hardhat": "^2.22.0"
+    "@vitejs/plugin-react": "^6.3.0",
+    "hardhat": "^2.22.0",
+    "vite": "^8.4.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
 }

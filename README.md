@@ -15,7 +15,7 @@ Authorized institutions register the **SHA-256 hash** of each credential in a sm
 - **Verification**: a free read-only check. A credential is valid only if it exists, is not revoked, and its issuer is still authorized.
 - **Events** for every state change, which the web client shows as an on-chain audit log.
 - **Custom errors** for every failure (for example `NotAuthorizedIssuer(address)` or `CredentialAlreadyRegistered(bytes32)`), decoded into plain-language messages in the UI.
-- **Web client** with an Admin, an Issuer and a Verifier panel. Files are hashed in the browser. Transactions are signed either with local test accounts or with **MetaMask**.
+- **React web client** with an Admin, an Issuer and a Verifier panel. Files are hashed in the browser. Transactions are signed either with local test accounts or with **MetaMask**.
 - **Sepolia testnet** deployment support.
 
 ## Architecture
@@ -24,7 +24,7 @@ Authorized institutions register the **SHA-256 hash** of each credential in a sm
  Registry Admin      Issuing Institution      Verifier / Employer
         \                    |                       /
          v                   v                      v
-   Web client (frontend/index.html) — SHA-256 in the browser (Web Crypto API)
+   React web client (frontend/) — SHA-256 in the browser (Web Crypto API)
                              |
                  ethers.js v6 + MetaMask / local RPC
                              |
@@ -86,9 +86,19 @@ contracts/
 
 ## Requirements
 
-- Node.js 18 or newer, and npm
+- Node.js 20.19 or newer in the 20.x line, or 22.12 or newer, and npm
 - A modern browser. MetaMask is optional for local use and required for Sepolia.
-- An internet connection: the web client loads ethers.js from the jsDelivr CDN, and Hardhat downloads the Solidity compiler on first use.
+- An internet connection to install packages; Hardhat also downloads the Solidity compiler on first use.
+
+Main dependencies, all installed by `npm install`:
+
+| Package | Used for |
+| --- | --- |
+| Solidity 0.8.24 | Smart contracts |
+| Hardhat 2 and Hardhat Toolbox | Compiling, testing, coverage, local chain and deployment |
+| ethers 6 | Contract calls from the web client, scripts and tests |
+| React 19 | Web client |
+| Vite 8 | Development server and production build for the web client |
 
 ## Quick Start (local blockchain)
 
@@ -102,8 +112,8 @@ Run each of these in its own terminal:
 
 ```bash
 npm run node          # 1. local Hardhat blockchain on http://127.0.0.1:8545
-npm run deploy:local  # 2. deploy the contract; writes frontend/deployment.json
-npm run frontend      # 3. serve the web client at http://localhost:5173
+npm run deploy:local  # 2. deploy the contract; writes frontend/public/deployment.json
+npm run frontend      # 3. serve the React web client at http://localhost:5173
 ```
 
 Open **http://localhost:5173**. Sample files are in `demo-files/`.
@@ -162,10 +172,13 @@ The test suite covers every function and every custom error: ownership transfer,
 
 ```text
 contracts/            Solidity sources (see above)
-scripts/deploy.js     deploys and exports address + ABI to frontend/deployment.json
+scripts/deploy.js     deploys and exports address + ABI to frontend/public/deployment.json
 scripts/demo.js       end-to-end CLI demonstration
-scripts/serve-frontend.js  minimal static server for the web client
-frontend/index.html   single-page web client (ethers.js v6)
+frontend/             React web client, built with Vite
+  src/App.jsx         shared state: signing mode, signer per role, transactions
+  src/components/     wallet bar, admin, issuer and verifier panels, event log
+  src/hooks/          deployment loading, MetaMask connection, contract reads
+  src/lib/registry.js constants, file hashing and error decoding
 test/                 Hardhat / Mocha / Chai tests
 demo-files/           sample diploma and a tampered copy
 benchmarks/           gas comparisons (not part of the deployed system)
@@ -183,7 +196,7 @@ benchmarks/           gas comparisons (not part of the deployed system)
 | One owner account administers the registry | Simple to audit, but a single point of failure. A multisignature owner would reduce the risk. |
 | Public networks require MetaMask, even to verify | The contract's read functions need no wallet, but the web client has no read-only RPC mode yet. |
 
-The web client is a single HTML page. Sepolia deployment is configured, but this repository does not publish a deployed contract address.
+Run `npm run frontend:build` to produce a static build in `frontend/dist/`; build after deploying, so that it includes `deployment.json`. Sepolia deployment is configured, but this repository does not publish a deployed contract address.
 
 ## Privacy and Scope
 

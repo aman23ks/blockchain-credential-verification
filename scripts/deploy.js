@@ -22,7 +22,9 @@ async function main() {
   // Share the address + ABI with the web frontend. blockNumber lets the
   // frontend read the event log without scanning the whole chain.
   const artifact = await hre.artifacts.readArtifact("CredentialRegistry");
-  const out = path.join(__dirname, "..", "frontend", "deployment.json");
+  const out = path.join(__dirname, "..", "frontend", "public", "deployment.json");
+  // frontend/public/ is not in Git until the first deployment.
+  fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(
     out,
     JSON.stringify(
