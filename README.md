@@ -88,11 +88,12 @@ contracts/
 
 - Node.js 18 or newer, and npm
 - A modern browser. MetaMask is optional for local use and required for Sepolia.
+- An internet connection: the web client loads ethers.js from the jsDelivr CDN, and Hardhat downloads the Solidity compiler on first use.
 
 ## Quick Start (local blockchain)
 
 ```bash
-git clone https://github.com/aman23ks/blockchain-credential-verification.git
+git clone -b final-submission https://github.com/aman23ks/blockchain-credential-verification.git
 cd blockchain-credential-verification
 npm install
 ```
@@ -117,6 +118,8 @@ Open **http://localhost:5173**. Sample files are in `demo-files/`.
 4. **Tamper check**: drop `diploma_jane_doe_TAMPERED.txt`. The result is **✖ Not found**.
 5. **Unauthorized wallet**: set *Acting as* to *Unauthorized wallet* and click **Register**. The transaction reverts with `NotAuthorizedIssuer`.
 6. **Revocation**: as the University, click **Revoke**, then verify the original file again. The result is **✖ Invalid**.
+
+In local mode, **Acting as** offers the University wallet and an unauthorized wallet. To issue from any other wallet, use MetaMask.
 
 ### Signing with MetaMask (local)
 
@@ -148,6 +151,7 @@ Select **MetaMask** in the bar at the top and click **Connect MetaMask**. The pa
 npm test          # 30 unit tests
 npm run coverage  # line and branch coverage report
 npm run demo      # scripted end-to-end workflow in the terminal
+npm run bench     # gas benchmarks, see benchmarks/README.md
 ```
 
 The test suite covers every function and every custom error: ownership transfer, issuer management, registration, verification, revocation, deauthorization cascades and constant gas cost. Coverage is **100%** for statements, branches, functions and lines (`mocks/` is excluded).
@@ -164,7 +168,22 @@ scripts/serve-frontend.js  minimal static server for the web client
 frontend/index.html   single-page web client (ethers.js v6)
 test/                 Hardhat / Mocha / Chai tests
 demo-files/           sample diploma and a tampered copy
+benchmarks/           gas comparisons (not part of the deployed system)
 ```
+
+## Design Decisions and Known Limitations
+
+| Behaviour | Why, and what it means |
+| --- | --- |
+| Validity depends on the issuer being authorized **now** | One `deauthorizeIssuer` call invalidates all of a compromised issuer's credentials. Genuine credentials from a removed institution also stop validating. |
+| A deauthorized issuer can still revoke its own credentials | A removed institution can still withdraw what it issued. A stolen key can therefore revoke genuine credentials. |
+| Re-authorizing an issuer restores its credentials | This includes any forged ones. After a key compromise, use a new address and reissue affected documents with new content. |
+| Each hash can be registered only once | This blocks duplicates, but an authorized issuer that registers a hash first prevents the real institution from registering it. |
+| The contract stores issuer addresses, not names | Verifiers need a trusted list that maps addresses to institutions. |
+| One owner account administers the registry | Simple to audit, but a single point of failure. A multisignature owner would reduce the risk. |
+| Public networks require MetaMask, even to verify | The contract's read functions need no wallet, but the web client has no read-only RPC mode yet. |
+
+The web client is a single HTML page. Sepolia deployment is configured, but this repository does not publish a deployed contract address.
 
 ## Privacy and Scope
 

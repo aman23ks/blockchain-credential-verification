@@ -236,7 +236,11 @@ async function sha256Hex(file) {
 function wireDrop(dropId, inputId, onFile) {
   const drop = $(dropId), input = $(inputId);
   drop.onclick = () => input.click();
-  input.onchange = () => input.files[0] && onFile(input.files[0]);
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = ""; // otherwise choosing the same file again fires no change event
+    if (file) onFile(file);
+  };
   drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && onFile(e.dataTransfer.files[0]); };
@@ -279,9 +283,15 @@ async function runTx(statusEl, labelText, role, send) {
 }
 
 // ---------- Admin ----------
-$("btnAuth").onclick = () => runTx($("adminStatus"), "authorizeIssuer", "admin", (c) => c.authorizeIssuer($("issuerInput").value.trim()));
-$("btnDeauth").onclick = () => runTx($("adminStatus"), "deauthorizeIssuer", "admin", (c) => c.deauthorizeIssuer($("issuerInput").value.trim()));
-$("btnTransfer").onclick = () => runTx($("adminStatus"), "transferOwnership", "admin", (c) => c.transferOwnership($("ownerInput").value.trim()));
+/** Reads a wallet address from a text box, rejecting anything else with a readable message. */
+function readAddress(inputId) {
+  const value = $(inputId).value.trim();
+  if (!ethers.isAddress(value)) throw new Error("Enter a valid wallet address: 0x followed by 40 hex characters.");
+  return value;
+}
+$("btnAuth").onclick = () => runTx($("adminStatus"), "authorizeIssuer", "admin", (c) => c.authorizeIssuer(readAddress("issuerInput")));
+$("btnDeauth").onclick = () => runTx($("adminStatus"), "deauthorizeIssuer", "admin", (c) => c.deauthorizeIssuer(readAddress("issuerInput")));
+$("btnTransfer").onclick = () => runTx($("adminStatus"), "transferOwnership", "admin", (c) => c.transferOwnership(readAddress("ownerInput")));
 $("btnAccept").onclick = () => runTx($("adminStatus"), "acceptOwnership", "pending", (c) => c.acceptOwnership());
 
 // ---------- Issuer ----------
@@ -478,7 +488,8 @@ async function loadDeployment() {
     return;
   }
 
-  state.localProvider = new ethers.JsonRpcProvider(LOCAL_RPC);
+  // cacheTimeout -1: the local chain mines instantly, so cached nonces or results go stale at once.
+  state.localProvider = new ethers.JsonRpcProvider(LOCAL_RPC, undefined, { cacheTimeout: -1 });
   for (;;) {
     try {
       state.localAccounts = (await state.localProvider.send("eth_accounts", [])).map((a) => ethers.getAddress(a));
