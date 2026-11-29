@@ -10,6 +10,7 @@
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
     "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
     "demo": "hardhat run scripts/demo.js",
+    "bench": "node benchmarks/run.js",
     "frontend": "node scripts/serve-frontend.js"
   },
   "devDependencies": {

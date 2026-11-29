@@ -6,3 +6,4 @@ coverage/
 .DS_Store
 frontend/deployment.json
 coverage.json
+benchmarks/.work/
