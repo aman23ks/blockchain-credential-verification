@@ -4,3 +4,7 @@ cache/
 coverage/
 .env
 .DS_Store
+frontend/public/deployment.json
+frontend/dist/
+coverage.json
+benchmarks/.work/

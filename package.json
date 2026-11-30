@@ -1,15 +1,32 @@
 {
   "name": "blockchain-credential-verification",
   "version": "1.0.0",
-  "description": "Draft smart contract design for blockchain-based academic credential verification.",
+  "description": "Blockchain-based academic credential verification: an Ethereum smart contract registry of credential hashes with a web client for admins, issuers and verifiers.",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
+    "coverage": "hardhat coverage",
     "node": "hardhat node",
-    "deploy:local": "hardhat run scripts/deploy.js --network localhost"
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "demo": "hardhat run scripts/demo.js",
+    "bench": "node benchmarks/run.js",
+    "frontend": "vite frontend",
+    "frontend:build": "vite build frontend"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
-    "hardhat": "^2.22.0"
+    "@vitejs/plugin-react": "^6.3.0",
+    "hardhat": "^2.22.0",
+    "vite": "^8.4.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
